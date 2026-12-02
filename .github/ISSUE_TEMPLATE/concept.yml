@@ -30,4 +30,4 @@ body:
       label: Acceptance
       value: |
         - [ ] I can explain it to someone else in five minutes
-        - [ ] Its recall questions are in docs/Review-Queue.md
+        - [ ] Its recall questions are in the lab's REVIEW.md
