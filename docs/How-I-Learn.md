@@ -78,6 +78,12 @@ the same fields (the lab template's `NOTES.md` shows them), ending with **Where 
 proposing a checkpoint commit and push, so you can continue on any machine. It always
 asks first.
 
+Each lab and each assessment subject has its own branch: `lab/<track>-<lab>`, or
+`assess/<subject>-<level>`, made from `main`. When you pick one, `/learn` checks that you are
+on its branch. If you aren't, it says so and offers to switch to the branch, or to create it.
+Uncommitted changes from another lab are pointed out before they travel along with the switch.
+`session-log` checks again before the checkpoint commit.
+
 ## The AI skills and agents
 
 They come from ai-common's `learning` package, deployed by APM to `.claude/skills/` and
@@ -86,7 +92,7 @@ effort, so deep tutoring gets a strong model and bookkeeping gets a cheap, fast 
 
 | Skill or agent | What it does | Model | Effort |
 |---|---|---|---|
-| `learn` | The entry point: shows where you stand, recommends what to pick up (repo, a short interview, the web), moves into the lab folder and hands over to the skills below | opus | medium |
+| `learn` | The entry point: shows where you stand, recommends what to pick up (repo, a short interview, the web), checks the branch, moves into the lab folder and hands over to the skills below | opus | medium |
 | `socratic-tutor` | Runs a learning session: probes what you know, asks, climbs the hint ladder, ends with a summary and open questions | opus | high |
 | `prereq-check` | Before you pick up a track or lab: checks this repo's prerequisites and their Status, then online sources for missing ones; proposes, you decide | opus | high |
 | `plan-lab` | Turns a topic into a lab brief from the template, with prerequisite links, sources, issue drafts and a node in the track graph | opus | high |
