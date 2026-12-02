@@ -31,4 +31,6 @@ Start a subject from `assessments/_template/`.
 
 **Statuses:** `not-started` ⬜ · `learning` 🟨 · `can-explain` 🟦 · `ready` 🟩
 
-No subject has been imported yet.
+## Subjects
+
+- [prompt-engineering](prompt-engineering/matrix.md): Novice, Intermediate, Advanced ([readiness](prompt-engineering/readiness.md))
