@@ -28,7 +28,7 @@ Hunt for:
 - track READMEs not linked from the root `README.md`, or missing from `learning.md`
 - stale roadmap-sync blocks (graph classes vs. the labs' Status lines)
 - instructions or scripts that assume Windows, Git Bash or Podman, or a non-Linux host
-- overdue `Review-Queue.md` rows
+- overdue review rows (each lab's and subject's `REVIEW.md`, and `docs/Review-Queue.md`)
 - a `CLAUDE.md` over 100 lines
 
 ## GitHub state explorer

@@ -64,7 +64,7 @@ the lab's `NOTES.md`.
 ## Spaced review
 
 Knowledge fades unless it is recalled. `session-log` turns each session into a few recall
-questions in [Review Queue](Review-Queue.md). `review-quiz` asks the ones that are due. A question you answer
+questions in the lab's `REVIEW.md` (format: [Review Queue](Review-Queue.md)), so they travel with the lab's branch. `review-quiz` asks the ones that are due, from every lab. A question you answer
 well gets a longer interval; one you miss comes back sooner.
 
 ## Session logs
@@ -99,7 +99,7 @@ effort, so deep tutoring gets a strong model and bookkeeping gets a cheap, fast 
 | `assessment-prep` | Prepares you for one level of a skill matrix: diagnostic, targeted coaching, mock evaluation, readiness update | opus | high |
 | `import-matrix` | Turns a pasted competency matrix into `matrix.md` (verbatim + normalised table) and `readiness.md`; flags duplicate and blank cells | sonnet | medium |
 | `session-log` | Writes the session into notes, adds sources and recall questions, proposes the Status change and a checkpoint commit | sonnet | medium |
-| `review-quiz` | Spaced-repetition quiz from the review queue; updates the due dates | sonnet | medium |
+| `review-quiz` | Spaced-repetition quiz from every lab's and subject's `REVIEW.md`; updates the due dates in each row's own file | sonnet | medium |
 | `roadmap-sync` | Reads every lab's `**Status:**` line and updates the Mermaid graph colours and the readiness heatmaps | haiku | medium |
 | agent `socratic-reviewer` | Read-only review of your lab code that asks questions about problems instead of giving fixes | sonnet | high |
 

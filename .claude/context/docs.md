@@ -30,7 +30,7 @@ this file says which docs this repo has and the steps specific to it.
 | `docs/How-I-Learn.md` | The Socratic method used here, the skills, spaced review |
 | `docs/Tool-Landscape.md` | Overlapping tools compared |
 | `docs/Glossary.md` | Terms, in the learner's words |
-| `docs/Review-Queue.md` | Spaced-repetition recall questions and their due dates |
+| `docs/Review-Queue.md` | The review format and intervals, and the cross-cutting recall questions (each lab's and subject's own are in its `REVIEW.md`) |
 | `docs/Assessments.md` | Readiness heatmap per assessment subject (generated block) |
 | `labs/<id>/README.md` | One per track: why, prerequisites, lab graph, lab table, References |
 

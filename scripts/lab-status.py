@@ -12,7 +12,9 @@ README itself. It reads, and never writes:
   `## Session YYYY-MM-DD: <goal>` entry in `NOTES.md` (its **Where I stopped** and **Next step**
   lines) and the unanswered rows in `QUESTIONS.md`;
 - the root `README.md` graph: which tracks come before which;
-- `docs/Review-Queue.md`: the rows whose **Next due** date has passed;
+- the review files: each lab's `REVIEW.md`, each subject's `assessments/<subject>/REVIEW.md` and
+  the shared `docs/Review-Queue.md` (cross-cutting questions); the rows whose **Next due** date
+  has passed;
 - `assessments/<subject>/readiness.md`: the competency statuses.
 
 "Ready to start" means a lab that hasn't started whose predecessors in its track graph are all
@@ -25,8 +27,10 @@ remote `main` tracks (not the template remote),
 with `git archive`, never checking anything out. When a name exists both locally and on a
 remote, the one with the newer commit is read. Remote branches are as fresh as the last
 `git fetch`. Per lab, the copy furthest along wins (Status, then the last session date), and
-the report names the branch it lives on. Review-queue rows are merged by question, and the
-latest due date wins. `--no-branches` reads the working tree only.
+the report names the branch it lives on. Review rows are merged by file and question, and the
+copy with the latest **Last reviewed** date wins (a miss moves the due date back, so the due
+date can't tell which copy is newer); each due row names its file and branch, so `review-quiz` knows where to
+reschedule it. `--no-branches` reads the working tree only.
 
     python3 scripts/lab-status.py                 # the overview, from the repo root
     python3 scripts/lab-status.py --track ai      # one track only
@@ -217,18 +221,25 @@ def track_status(track: Track) -> str:
     return "todo"
 
 
-def review_rows(root: Path) -> list[dict]:
-    """The rows of the queue table: question, topic (lab or competency), next due, interval."""
-    path = root / "docs" / "Review-Queue.md"
-    if not path.exists():
-        return []
+def review_files(root: Path) -> list[Path]:
+    """The shared queue, then every lab's and every subject's REVIEW.md (the templates skipped)."""
+    found = sorted(root.glob("labs/*/*/REVIEW.md")) + sorted(root.glob("assessments/*/REVIEW.md"))
+    shared = root / "docs" / "Review-Queue.md"
+    return ([shared] if shared.exists() else []) + [f for f in found if not any(part.startswith("_") for part in f.relative_to(root).parts)]
+
+
+def review_rows(root: Path, branch: str | None) -> list[dict]:
+    """The rows of every queue table: question, topic (lab or competency), next due, interval, file, branch."""
     rows = []
-    match = QUEUE.search(path.read_text(encoding="utf-8"))
-    for line in (match.group(1) if match else "").splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 4 or cells[0].lower() == "question" or set(cells[0]) <= set("-: "):
-            continue
-        rows.append({"question": cells[0], "topic": cells[1], "due": cells[2], "interval": cells[3]})
+    for path in review_files(root):
+        match = QUEUE.search(path.read_text(encoding="utf-8"))
+        for line in (match.group(1) if match else "").splitlines():
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) < 4 or cells[0].lower() == "question" or set(cells[0]) <= set("-: "):
+                continue
+            last = cells[4] if len(cells) > 4 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", cells[4]) else None
+            rows.append({"question": cells[0], "topic": cells[1], "due": cells[2], "interval": cells[3],
+                         "last_reviewed": last, "file": path.relative_to(root).as_posix(), "branch": branch})
     return rows
 
 
@@ -240,13 +251,11 @@ def due_date(row: dict) -> dt.date | None:
 
 
 def review_queue(rows: list[dict], today: dt.date) -> dict:
-    result = {"total": len(rows), "due": 0, "due_by_topic": {}}
-    for row in rows:
-        due = due_date(row)
-        if due and due <= today:
-            result["due"] += 1
-            result["due_by_topic"][row["topic"]] = result["due_by_topic"].get(row["topic"], 0) + 1
-    return result
+    due_rows = sorted((r for r in rows if (d := due_date(r)) and d <= today), key=lambda r: r["due"])
+    by_topic: dict[str, int] = {}
+    for row in due_rows:
+        by_topic[row["topic"]] = by_topic.get(row["topic"], 0) + 1
+    return {"total": len(rows), "due": len(due_rows), "due_by_topic": by_topic, "due_rows": due_rows}
 
 
 def assessments(root: Path) -> list[dict]:
@@ -289,7 +298,7 @@ def scan(root: Path, branch: str | None) -> Scan:
     root_readme = root / "README.md"
     _, track_edges = graph(root_readme.read_text(encoding="utf-8")) if root_readme.exists() else ([], [])
     subjects = [{**s, "branch": branch} for s in assessments(root)]
-    return Scan(tracks, track_edges, review_rows(root), subjects, warnings)
+    return Scan(tracks, track_edges, review_rows(root, branch), subjects, warnings)
 
 
 # --- Other branches ------------------------------------------------------------------------
@@ -372,11 +381,13 @@ def merge(base: Scan, other: Scan, branch: str) -> None:
                 labs[index[lab.id]] = lab
     base.track_edges += [e for e in other.track_edges if e not in base.track_edges]
 
-    queue = {(row["question"], row["topic"]): row for row in base.queue}
+    queue = {(row["file"], row["question"]): row for row in base.queue}
     for row in other.queue:
-        key = (row["question"], row["topic"])
+        key = (row["file"], row["question"])
         mine = queue.get(key)
-        if mine is None or (due_date(row) or dt.date.min) > (due_date(mine) or dt.date.min):
+        # The copy reviewed last wins, not the later due date: a miss moves a row's due date
+        # back, so the later date may be the older copy. Ties keep the current branch's copy.
+        if mine is None or (row["last_reviewed"] or "") > (mine["last_reviewed"] or ""):
             queue[key] = row
     base.queue = list(queue.values())
 
@@ -471,9 +482,13 @@ def text_report(data: dict, track: str | None) -> str:
 
     queue = data["review_queue"]
     out += ["", f"Review queue: {queue['due']} due of {queue['total']}"]
-    for topic, n in sorted(queue["due_by_topic"].items()):
-        if keep(topic.split("/")[0]) or not track:
-            out.append(f"  {topic}: {n}")
+    groups: dict[tuple[str, str, str | None], int] = {}
+    for row in queue["due_rows"]:
+        if keep(row["topic"].split("/")[0]):
+            key = (row["topic"], row["file"], row["branch"])
+            groups[key] = groups.get(key, 0) + 1
+    for (topic, file, branch), n in sorted(groups.items(), key=lambda g: (g[0][0], g[0][1], g[0][2] or "")):
+        out.append(f"  {topic}: {n}  ({file}){where({'branch': branch})}")
 
     if data["assessments"] and not track:
         out += ["", "Assessments"]
