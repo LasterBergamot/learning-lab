@@ -78,6 +78,9 @@ publish() {
 
   step "Push the $branch branch"
   [ "$has_origin" = 1 ] || die "No origin remote. Merge locally instead: git switch $main && git merge --no-ff $branch"
+  # The last sync's PR merge deleted origin's branch, but the local origin/$branch ref stays
+  # behind and makes --force-with-lease reject the push as stale. Prune it first.
+  run git fetch --quiet --prune origin
   run git push --force-with-lease -u origin "$branch"
 
   local origin_url
