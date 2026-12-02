@@ -40,7 +40,7 @@ Answer these in `NOTES.md` in your own words. Write a guess before looking anyth
 - [ ] **Build:** <the thing you build>
 - [ ] **Break:** <how you break it on purpose>
 - [ ] **Fix:** <what fixing it proves>
-- [ ] **Explain:** write the summary in `NOTES.md` and add recall questions to [the review queue](../../../docs/Review-Queue.md)
+- [ ] **Explain:** write the summary in `NOTES.md` and add recall questions to this lab's [`REVIEW.md`](REVIEW.md)
 
 ## Isolation and platforms
 
