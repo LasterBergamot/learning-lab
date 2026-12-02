@@ -71,6 +71,9 @@ in `.claude/settings.json`): a predicted next step can hand the learner the answ
 - **Continue on any machine:** all state lives in the repo (code, NOTES, Status lines, review
   queue, assessments), never only in Claude's memory. At the end of a session, `session-log`
   proposes a checkpoint commit (`<track>/<lab>: <what was done>`) and push.
+- **One branch per lab or assessment subject** (`lab/<track>-<lab>`, `assess/<subject>-<level>`,
+  from `main`). `learn` and `session-log` check it and say when the work is on the wrong branch
+  (`.claude/context/learning.md`, Session logs).
 - **Git:** state-changing git or gh commands need the learner's explicit go-ahead each time
   (`permissions.ask` in `.claude/settings.json`, and ai-common's guard hooks if installed).
   Never commit private keys, `.env` files, IaC state or kubeconfigs (`.gitignore` covers them),

@@ -116,6 +116,13 @@ A new track gets a folder `labs/<id>/` with a `README.md`, a row here, a node in
   `- **Next step:**`. Leave out a field only when there is nothing to say; never leave out
   **Where I stopped** and **Next step** while a lab is `learning` or `building`.
 - Write in the learner's words: what they figured out, what's still open, and the next step.
+- **Branches:** one branch per lab, `lab/<track>-<lab>` (`lab/ai-rag`), and one per assessment
+  subject, `assess/<subject>-<level>`, where `<level>` is the target level in the subject's
+  `readiness.md`, lowercased (`assess/prompt-engineering-advanced`). Made from `main`. `learn`
+  checks the branch when a lab or subject is picked, and `session-log` before the checkpoint
+  commit; both propose the switch and run it only after a go-ahead. Due reviews and
+  cross-cutting docs stay on the current branch. The other branch names are in
+  `.claude/context/pr-checklist.md`.
 
 ## Review queue
 
