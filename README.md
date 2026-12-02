@@ -78,13 +78,18 @@ claude
 yourself too) and gives you a short overview:
 
 ```text
+On main (working tree); also read: lab/ai-rag, assess/prompt-engineering-advanced
 In progress
-  ai/rag  building  (labs/ai/rag) · last session 2026-11-25: steps 1–3 of the walkthrough
+  ai/rag  building  (labs/ai/rag) · on lab/ai-rag · last session 2026-11-25: steps 1–3 of the walkthrough
     stopped: store_faiss.py has a TODO for step 4, retrieval. main.py is still empty.
     next:    step 4, retrieval. Then wire the steps together into one entry point.
 Review queue: 2 due of 9
 Ready to start: foundations: linux-processes, networking-tcpip, … · ai: ml-math
 ```
+
+Every lab has its own branch, so the overview reads them all (`main`, `lab/*`, `assess/*`,
+local and remote) without switching. It shows the branch each lab is on, and `/learn` offers
+to switch to it when you pick that lab.
 
 **2. You say what you want.** Pick from the overview, or just say it in your own words. You can
 also say it straight away: `/learn continue rag`.
@@ -324,7 +329,7 @@ another (a fresh VM, a reinstall).
   push. It asks first every time. Work-in-progress commits are fine.
 - **Resume:** `git pull`, then `bash scripts/prereqs.sh --check --track <id>`. The last entry
   in the lab's `NOTES.md` says where you stopped and the next step; `/learn` (or
-  `python3 scripts/lab-status.py`) shows it for every lab in progress.
+  `python3 scripts/lab-status.py`) shows it for every lab in progress, on whichever branch it is.
 
 ## Layout
 

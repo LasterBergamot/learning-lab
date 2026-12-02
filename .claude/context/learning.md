@@ -23,6 +23,10 @@ from `ai-common`. The skills hold the procedure; this file holds this repo's val
 - **Status command:** `python3 scripts/lab-status.py` from the repo root (`--track <id>` for
   one track, `--json` for everything). Read-only: labs in progress with where you stopped and
   the next step, due reviews, assessment readiness, the labs ready to start, and warnings.
+  It reads the working tree plus `main` and every `lab/*` and `assess/*` branch, local and
+  remote, with `git archive` (no checkout). It names the branch each lab or subject lives on,
+  so `learn` sees work that isn't merged yet. Remote branches are as fresh as the last
+  `git fetch`. `--no-branches` reads the working tree only.
 
 ## Tutor
 

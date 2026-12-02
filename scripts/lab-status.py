@@ -18,18 +18,32 @@ README itself. It reads, and never writes:
 "Ready to start" means a lab that hasn't started whose predecessors in its track graph are all
 `done`. Prerequisite tracks are shown next to it, not enforced: `prereq-check` judges those.
 
+Every lab and assessment subject has its own branch (`lab/<track>-<lab>`, `assess/<subject>-<level>`),
+so one checkout only holds its own progress. The script therefore reads the working tree (with
+uncommitted changes) and also `main` and every `lab/*` and `assess/*` branch, local and remote,
+with `git archive`, never checking anything out. When a name exists both locally and on a
+remote, the one with the newer commit is read. Remote branches are as fresh as the last
+`git fetch`. Per lab, the copy furthest along wins (Status, then the last session date), and
+the report names the branch it lives on. Review-queue rows are merged by question, and the
+latest due date wins. `--no-branches` reads the working tree only.
+
     python3 scripts/lab-status.py                 # the overview, from the repo root
     python3 scripts/lab-status.py --track ai      # one track only
     python3 scripts/lab-status.py --json          # everything, for tools
+    python3 scripts/lab-status.py --no-branches   # this checkout only
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import io
 import json
 import re
+import subprocess
 import sys
+import tarfile
+import tempfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -45,6 +59,9 @@ SESSION = re.compile(r"^## Session (\d{4}-\d{2}-\d{2})(?::\s*(.*))?$", re.MULTIL
 FIELD = re.compile(r"^- \*\*([^*]+?):\*\*\s*(.*)$")
 QUEUE = re.compile(r"<!-- review-queue:start -->(.*?)<!-- review-queue:end -->", re.DOTALL)
 READINESS = ("not-started", "learning", "can-explain", "ready")
+BASE_BRANCH = "main"
+BRANCH_PREFIXES = ("lab/", "assess/")
+ARCHIVED = ("labs", "assessments", "docs/Review-Queue.md", "README.md")  # what a branch is read for
 
 
 @dataclass
@@ -61,6 +78,7 @@ class Lab:
     stopped: str | None = None
     next_step: str | None = None
     open_questions: int = 0
+    branch: str | None = None  # where this copy was read: the current branch, or another one
 
 
 @dataclass
@@ -184,34 +202,49 @@ def read_track(root: Path, track_dir: Path, warnings: list[str]) -> Track:
         if lab.status in ("learning", "building") and lab.last_session and not lab.next_step:
             warnings.append(f"{lab.folder}/NOTES.md: the last session has no **Next step:** line")
     track.labs = list(labs.values())
-    states = {lab.status for lab in track.labs}
-    if track.labs and states == {"done"}:
-        track.status = "done"
-    elif "building" in states:
-        track.status = "building"
-    elif "learning" in states or "done" in states:
-        track.status = "learning"
     return track
 
 
-def review_queue(root: Path, today: dt.date) -> dict:
+def track_status(track: Track) -> str:
+    states = {lab.status for lab in track.labs}
+    if track.labs and states == {"done"}:
+        return "done"
+    if "building" in states:
+        return "building"
+    if "learning" in states or "done" in states:
+        return "learning"
+    return "todo"
+
+
+def review_rows(root: Path) -> list[dict]:
+    """The rows of the queue table: question, topic (lab or competency), next due, interval."""
     path = root / "docs" / "Review-Queue.md"
-    result = {"total": 0, "due": 0, "due_by_topic": {}}
     if not path.exists():
-        return result
+        return []
+    rows = []
     match = QUEUE.search(path.read_text(encoding="utf-8"))
     for line in (match.group(1) if match else "").splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) < 4 or cells[0].lower() == "question" or set(cells[0]) <= set("-: "):
             continue
-        result["total"] += 1
-        try:
-            due = dt.date.fromisoformat(cells[2])
-        except ValueError:
-            continue
-        if due <= today:
+        rows.append({"question": cells[0], "topic": cells[1], "due": cells[2], "interval": cells[3]})
+    return rows
+
+
+def due_date(row: dict) -> dt.date | None:
+    try:
+        return dt.date.fromisoformat(row["due"])
+    except ValueError:
+        return None
+
+
+def review_queue(rows: list[dict], today: dt.date) -> dict:
+    result = {"total": len(rows), "due": 0, "due_by_topic": {}}
+    for row in rows:
+        due = due_date(row)
+        if due and due <= today:
             result["due"] += 1
-            result["due_by_topic"][cells[1]] = result["due_by_topic"].get(cells[1], 0) + 1
+            result["due_by_topic"][row["topic"]] = result["due_by_topic"].get(row["topic"], 0) + 1
     return result
 
 
@@ -234,15 +267,147 @@ def assessments(root: Path) -> list[dict]:
     return subjects
 
 
-def collect(root: Path, today: dt.date) -> dict:
+@dataclass
+class Scan:
+    """Everything read from one tree: the working tree or one branch."""
+    tracks: dict[str, Track]
+    track_edges: list[tuple[str, str]]
+    queue: list[dict]
+    subjects: list[dict]
+    warnings: list[str]
+
+
+def scan(root: Path, branch: str | None) -> Scan:
     warnings: list[str] = []
     labs_dir = root / "labs"
     track_dirs = sorted(d for d in labs_dir.iterdir() if d.is_dir() and not d.name.startswith("_") and (d / "README.md").exists())
     tracks = {d.name: read_track(root, d, warnings) for d in track_dirs}
+    for track in tracks.values():
+        for lab in track.labs:
+            lab.branch = branch
     root_readme = root / "README.md"
     _, track_edges = graph(root_readme.read_text(encoding="utf-8")) if root_readme.exists() else ([], [])
-    for src, dst in track_edges:
-        if dst in tracks:
+    subjects = [{**s, "branch": branch} for s in assessments(root)]
+    return Scan(tracks, track_edges, review_rows(root), subjects, warnings)
+
+
+# --- Other branches ------------------------------------------------------------------------
+
+def git(root: Path, *args: str) -> str | None:
+    """A read-only git command's output, or None if git or the repo isn't there."""
+    try:
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def branches_to_read(root: Path, current: str | None) -> tuple[list[tuple[str, str]], list[str]]:
+    """(name, ref) for main and every lab/assess branch but the current one, and warnings."""
+    def tracked(name: str) -> bool:
+        return name == BASE_BRANCH or name.startswith(BRANCH_PREFIXES)
+
+    newest: dict[str, tuple[int, str]] = {}
+    remotes = (git(root, "remote") or "").split()
+    for kind in ("refs/heads", "refs/remotes"):
+        for line in (git(root, "for-each-ref", "--format=%(refname:short) %(committerdate:unix)", kind) or "").splitlines():
+            ref, _, when = line.rpartition(" ")
+            name = ref
+            if kind == "refs/remotes":
+                remote = next((r for r in remotes if ref.startswith(r + "/")), None)
+                if not remote:
+                    continue  # e.g. origin/HEAD, shown as just "origin"
+                name = ref[len(remote) + 1:]
+            if not tracked(name) or not when.isdigit():
+                continue
+            if name not in newest or int(when) > newest[name][0]:
+                newest[name] = (int(when), ref)
+
+    warnings = []
+    if current and current in newest and newest[current][1] != current:
+        behind = (git(root, "rev-list", "--count", f"HEAD..{newest[current][1]}") or "0").strip()
+        if behind not in ("", "0"):
+            warnings.append(f"{newest[current][1]} has {behind} commit(s) that {current} doesn't: pull before you go on")
+    return [(name, ref) for name, (_, ref) in sorted(newest.items()) if name != current], warnings
+
+
+def read_branch(root: Path, ref: str, into: Path) -> bool:
+    """Extract the files the scan needs from a ref into a folder, without a checkout."""
+    listed = git(root, "ls-tree", "--name-only", ref, "--", *ARCHIVED)
+    paths = (listed or "").split()
+    if "labs" not in paths:
+        return False
+    try:
+        tar = subprocess.run(["git", "-C", str(root), "archive", "--format=tar", ref, "--", *paths], capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return False
+    with tarfile.open(fileobj=io.BytesIO(tar)) as archive:
+        try:
+            archive.extractall(into, filter="data")
+        except TypeError:  # Python without extraction filters
+            archive.extractall(into)
+    return True
+
+
+def lab_rank(lab: Lab) -> tuple:
+    return (STATUSES.index(lab.status), lab.last_session or "", lab.folder is not None)
+
+
+def subject_rank(subject: dict) -> int:
+    return sum(subject[s] * i for i, s in enumerate(READINESS))
+
+
+def merge(base: Scan, other: Scan, branch: str) -> None:
+    """Fold another branch's scan into the base: per lab and subject, the copy furthest along."""
+    for track_id, track in other.tracks.items():
+        if track_id not in base.tracks:
+            base.tracks[track_id] = track
+            continue
+        labs = base.tracks[track_id].labs
+        index = {lab.id: i for i, lab in enumerate(labs)}
+        for lab in track.labs:
+            if lab.id not in index:
+                labs.append(lab)
+            elif lab_rank(lab) > lab_rank(labs[index[lab.id]]):
+                labs[index[lab.id]] = lab
+    base.track_edges += [e for e in other.track_edges if e not in base.track_edges]
+
+    queue = {(row["question"], row["topic"]): row for row in base.queue}
+    for row in other.queue:
+        key = (row["question"], row["topic"])
+        mine = queue.get(key)
+        if mine is None or (due_date(row) or dt.date.min) > (due_date(mine) or dt.date.min):
+            queue[key] = row
+    base.queue = list(queue.values())
+
+    subjects = {s["subject"]: i for i, s in enumerate(base.subjects)}
+    for subject in other.subjects:
+        if subject["subject"] not in subjects:
+            base.subjects.append(subject)
+        elif subject_rank(subject) > subject_rank(base.subjects[subjects[subject["subject"]]]):
+            base.subjects[subjects[subject["subject"]]] = subject
+
+    base.warnings += [f"[{branch}] {w}" for w in other.warnings if w not in base.warnings]
+
+
+def collect(root: Path, today: dt.date, branches: bool = True) -> dict:
+    current = (git(root, "branch", "--show-current") or "").strip() or None
+    data = scan(root, current)
+    read: list[str] | None = None  # None: other branches weren't read
+    if branches and current is not None:
+        read = []
+        others, warnings = branches_to_read(root, current)
+        data.warnings += warnings
+        for name, ref in others:
+            with tempfile.TemporaryDirectory(prefix="lab-status-") as tmp:
+                if read_branch(root, ref, Path(tmp)):
+                    merge(data, scan(Path(tmp), name), name)
+                    read.append(ref)
+
+    tracks = data.tracks
+    for track in tracks.values():
+        track.status = track_status(track)
+    for src, dst in data.track_edges:
+        if dst in tracks and src not in tracks[dst].after:
             tracks[dst].after.append(src)
 
     ready = []
@@ -260,19 +425,32 @@ def collect(root: Path, today: dt.date) -> dict:
                 })
     return {
         "today": today.isoformat(),
+        "current_branch": current,
+        "branches_read": read,
         "tracks": [asdict(t) for t in tracks.values()],
         "in_progress": [asdict(lab) for t in tracks.values() for lab in t.labs if lab.status in ("learning", "building")],
         "done": [f"{lab.track}/{lab.id}" for t in tracks.values() for lab in t.labs if lab.status == "done"],
         "ready": ready,
-        "review_queue": review_queue(root, today),
-        "assessments": assessments(root),
-        "warnings": warnings,
+        "review_queue": review_queue(data.queue, today),
+        "assessments": data.subjects,
+        "warnings": data.warnings,
     }
 
 
 def text_report(data: dict, track: str | None) -> str:
     keep = (lambda t: t == track) if track else (lambda t: True)
-    out = [f"Learning status ({data['today']})", ""]
+    out = [f"Learning status ({data['today']})"]
+    if data["current_branch"]:
+        read = data["branches_read"]
+        also = "other branches not read" if read is None else "also read: " + (", ".join(read) or "no other branch")
+        out.append(f"On {data['current_branch']} (working tree); {also}")
+    out.append("")
+
+    def where(item: dict) -> str:
+        branch = item.get("branch")
+        if not branch:
+            return ""
+        return f" · on {branch}" + (" (current)" if branch == data["current_branch"] else "")
 
     out.append("In progress")
     in_progress = [lab for lab in data["in_progress"] if keep(lab["track"])]
@@ -280,7 +458,7 @@ def text_report(data: dict, track: str | None) -> str:
         session = f"last session {lab['last_session']}" if lab["last_session"] else "no session logged yet"
         if lab["last_goal"]:
             session += f": {lab['last_goal']}"
-        out.append(f"  {lab['track']}/{lab['id']}  {lab['status']}  ({lab['folder']}) · {session}")
+        out.append(f"  {lab['track']}/{lab['id']}  {lab['status']}  ({lab['folder']}){where(lab)} · {session}")
         if lab["stopped"]:
             out.append(f"    stopped: {lab['stopped']}")
         if lab["next_step"]:
@@ -300,7 +478,7 @@ def text_report(data: dict, track: str | None) -> str:
         out += ["", "Assessments"]
         for a in data["assessments"]:
             counts = ", ".join(f"{a[s]} {s}" for s in READINESS)
-            out.append(f"  {a['subject']} (target {a['target'] or '?'}): {counts}")
+            out.append(f"  {a['subject']} (target {a['target'] or '?'}){where(a)}: {counts}")
 
     out += ["", "Ready to start (every earlier lab in the track graph is done)"]
     by_track: dict[str, list[dict]] = {}
@@ -341,6 +519,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--track", help="show one track only (its id, e.g. ai)")
     parser.add_argument("--json", action="store_true", help="print everything as JSON")
+    parser.add_argument("--no-branches", action="store_true", help="read this working tree only, not main and the lab/assess branches")
     parser.add_argument("--today", type=dt.date.fromisoformat, default=dt.date.today(), help="the date to judge due reviews by (YYYY-MM-DD)")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent, help="the repo root (default: this script's repo)")
     args = parser.parse_args()
@@ -349,7 +528,7 @@ def main() -> int:
     if not (root / "labs").is_dir():
         print(f"no labs/ folder under {root}", file=sys.stderr)
         return 1
-    data = collect(root, args.today)
+    data = collect(root, args.today, branches=not args.no_branches)
     if args.track and args.track not in {t["id"] for t in data["tracks"]}:
         print(f"unknown track: {args.track}", file=sys.stderr)
         return 1
