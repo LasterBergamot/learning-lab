@@ -20,7 +20,8 @@ README itself. It reads, and never writes:
 
 Every lab and assessment subject has its own branch (`lab/<track>-<lab>`, `assess/<subject>-<level>`),
 so one checkout only holds its own progress. The script therefore reads the working tree (with
-uncommitted changes) and also `main` and every `lab/*` and `assess/*` branch, local and remote,
+uncommitted changes) and also `main` and every `lab/*` and `assess/*` branch, local and on the
+remote `main` tracks (not the template remote),
 with `git archive`, never checking anything out. When a name exists both locally and on a
 remote, the one with the newer commit is read. Remote branches are as fresh as the last
 `git fetch`. Per lab, the copy furthest along wins (Status, then the last session date), and
@@ -307,14 +308,14 @@ def branches_to_read(root: Path, current: str | None) -> tuple[list[tuple[str, s
         return name == BASE_BRANCH or name.startswith(BRANCH_PREFIXES)
 
     newest: dict[str, tuple[int, str]] = {}
-    remotes = (git(root, "remote") or "").split()
-    for kind in ("refs/heads", "refs/remotes"):
+    # Only this repo's own remote (the one main tracks), not e.g. the template remote's main.
+    remote = (git(root, "config", "--get", f"branch.{BASE_BRANCH}.remote") or "origin").strip()
+    for kind in ("refs/heads", f"refs/remotes/{remote}"):
         for line in (git(root, "for-each-ref", "--format=%(refname:short) %(committerdate:unix)", kind) or "").splitlines():
             ref, _, when = line.rpartition(" ")
             name = ref
-            if kind == "refs/remotes":
-                remote = next((r for r in remotes if ref.startswith(r + "/")), None)
-                if not remote:
+            if kind != "refs/heads":
+                if not ref.startswith(remote + "/"):
                     continue  # e.g. origin/HEAD, shown as just "origin"
                 name = ref[len(remote) + 1:]
             if not tracked(name) or not when.isdigit():
