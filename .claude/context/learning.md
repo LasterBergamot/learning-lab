@@ -12,11 +12,13 @@ from `ai-common`. The skills hold the procedure; this file holds this repo's val
 - **Root router:** `README.md` (what, how, prerequisites, Progress, a link to every track README)
 - **Track pages:** `labs/<track>/README.md` (why it matters, prerequisites, the lab-level graph, lab table, References)
 - **Lab READMEs:** `labs/<track>/<lab>/README.md` (the brief, with a `**Status:**` line and a References section)
-- **Lab template:** `labs/_template/` (`README.md`, `NOTES.md`, `QUESTIONS.md`, `TEARDOWN.md`)
+- **Lab template:** `labs/_template/` (`README.md`, `NOTES.md`, `QUESTIONS.md`, `TEARDOWN.md`, `REVIEW.md`)
 - **Assessments root:** `assessments/`, one subject per `assessments/<subject>/`
-- **Assessment template:** `assessments/_template/` (`matrix.md`, `readiness.md`, `sessions/`, `mock/`)
+- **Assessment template:** `assessments/_template/` (`matrix.md`, `readiness.md`, `REVIEW.md`, `sessions/`, `mock/`)
 - **Docs:** `docs/`, cross-cutting pages only (Setup, Platforms, Isolation, How-I-Learn, Tool-Landscape, Glossary, Review-Queue, Assessments). Plain Markdown in the repo, relative links; there is no wiki.
-- **Review queue:** `docs/Review-Queue.md`
+- **Review queue:** one file per lab, `labs/<track>/<lab>/REVIEW.md`, and per subject,
+  `assessments/<subject>/REVIEW.md`; `docs/Review-Queue.md` holds the format and only the
+  questions that belong to no single lab
 - **Assessment heatmap:** `docs/Assessments.md`
 - **Glossary:** `docs/Glossary.md`
 - **Tool comparison:** `docs/Tool-Landscape.md`
@@ -124,15 +126,26 @@ A new track gets a folder `labs/<id>/` with a `README.md`, a row here, a node in
   subject, `assess/<subject>-<level>`, where `<level>` is the target level in the subject's
   `readiness.md`, lowercased (`assess/prompt-engineering-advanced`). Made from `main`. `learn`
   checks the branch when a lab or subject is picked, and `session-log` before the checkpoint
-  commit; both propose the switch and run it only after a go-ahead. Due reviews and
-  cross-cutting docs stay on the current branch. The other branch names are in
+  commit; both propose the switch and run it only after a go-ahead. Due reviews run on the
+  review branch (Review queue, below); cross-cutting docs stay on the current branch. The other branch names are in
   `.claude/context/pr-checklist.md`.
 
 ## Review queue
 
-- File: `docs/Review-Queue.md`. The queue is the table between `<!-- review-queue:start -->`
-  and `<!-- review-queue:end -->`, columns `Question | Lab/Competency | Next due | Interval`
-  (interval like `3d`). Rows above the markers are examples; never edit them.
+- **Files:** each lab's `REVIEW.md` and each subject's `assessments/<subject>/REVIEW.md` (from
+  `labs/_template/REVIEW.md` and `assessments/_template/REVIEW.md`; `session-log` creates a
+  missing one), so a lab's questions travel with its branch. `docs/Review-Queue.md` holds
+  only the questions that belong to no single lab.
+- **Format:** in every file, the queue is the table between `<!-- review-queue:start -->`
+  and `<!-- review-queue:end -->`, columns `Question | Lab/Competency | Next due | Interval |
+  Last reviewed` (interval like `3d`; **Last reviewed** is `–` for a new row and today's date
+  after each review: it is the format's `last` field, and it decides which branch's copy of a
+  row is newest). Rows above the markers in `docs/Review-Queue.md` are examples; never
+  edit them.
+- **Due list:** `python3 scripts/lab-status.py --json` lists the due rows (`review_queue.due_rows`)
+  from every file on every branch, each with its `file` and `branch`. `review-quiz` uses it.
+- **Review branch:** `main`. `learn` offers to switch there before `review-quiz`. Due rows of a
+  lab that isn't merged yet exist only on its branch and are reviewed there.
 - **Intervals:** 1, 3, 7, 14, 30 days. A correct recall moves to the next interval; a miss
   goes back to 1 day. After 30 days a correct recall retires the question.
 

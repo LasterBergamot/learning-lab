@@ -26,7 +26,7 @@ Start a subject from `assessments/_template/`.
    doc link), and moves a status up only when you demonstrate it. Levels are cumulative, so the
    lower levels are checked first.
 3. **Mock:** the same skill runs a mock evaluation and scores each competency in `mock/`.
-4. **Review:** recall questions go into [the review queue](../docs/Review-Queue.md) (`review-quiz`), and
+4. **Review:** recall questions go into the subject's `REVIEW.md` ([format](../docs/Review-Queue.md); `review-quiz` asks them), and
    `roadmap-sync` updates the readiness heatmap in [docs/Assessments.md](../docs/Assessments.md).
 
 **Statuses:** `not-started` ⬜ · `learning` 🟨 · `can-explain` 🟦 · `ready` 🟩
