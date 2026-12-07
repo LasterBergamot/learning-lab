@@ -5,9 +5,9 @@ dependencies:
   materialization_repo_url: LasterBergamot/ai-common
   name: learning
   host: github.com
-  resolved_commit: da0a07377f140c08069d411cee78ed0efb1c33cc
-  resolved_ref: v0.4.0
-  version: 0.4.0
+  resolved_commit: 8f1dea0be81f9acd48991140b96f8d4ee4a49892
+  resolved_ref: v0.5.0
+  version: 0.5.0
   virtual_path: packages/learning
   is_virtual: true
   package_type: apm_package
@@ -33,7 +33,7 @@ dependencies:
   - .claude/skills/socratic-tutor/SKILL.md
   deployed_file_hashes:
     .claude/agents/socratic-reviewer.md: sha256:a17831602d54c5f0822ff9002a2b2b041b751719d8508c5e3f4fe276a5315dab
-    .claude/skills/assessment-prep/SKILL.md: sha256:1acaabe73ff54bd84f350d27c0809bd1c593c63d22bbc316a2ee5e88965d5ad8
+    .claude/skills/assessment-prep/SKILL.md: sha256:d7e6c5d79ac0ae192ceab757698e4d9d852e95118b4b5fcefb2928ce82687330
     .claude/skills/import-matrix/SKILL.md: sha256:3e3f59a96d708697fd154ebd1edb52c61183a85f785282ed84c4533a23537dfc
     .claude/skills/learn/SKILL.md: sha256:1a8fc1bfc5d20119801e5d5741695a376755ab423aa03a958f5009b686215634
     .claude/skills/plan-lab/SKILL.md: sha256:bf6544451f0253847f6cf954699d93e043fd66bd90b7832814afb81f2d8a41f7
@@ -42,7 +42,7 @@ dependencies:
     .claude/skills/roadmap-sync/SKILL.md: sha256:d45622aa8e28fa82a5db6561d29e05a63e23dd6dbf47019820392583f9f3b973
     .claude/skills/session-log/SKILL.md: sha256:d677606e0064f3fa1a8d6ee9d94ddbdeda695e53b67e94355ecba7a43bc480d7
     .claude/skills/socratic-tutor/SKILL.md: sha256:a81b654caac3af7431b3c9c50b29a41134eb81fbbb352e2d028a49602f1d322f
-  content_hash: sha256:98ae4be379f271e34eedbb4638b11d0bf042452b797c47cff153f4a42cda357b
+  content_hash: sha256:4995377741c26bf1f3e1f523de6be22e3f2420534d206005f42aee8da5b76e2b
 - repo_url: lasterbergamot/ai-common
   materialization_repo_url: LasterBergamot/ai-common
   name: workflow
@@ -112,7 +112,7 @@ deployments:
   owners:
   - lasterbergamot/ai-common/packages/learning
   active_owner: lasterbergamot/ai-common/packages/learning
-  content_hash: sha256:1acaabe73ff54bd84f350d27c0809bd1c593c63d22bbc316a2ee5e88965d5ad8
+  content_hash: sha256:d7e6c5d79ac0ae192ceab757698e4d9d852e95118b4b5fcefb2928ce82687330
 - kind: project-relative
   target: claude
   value: .claude/skills/create-pr

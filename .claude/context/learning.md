@@ -40,6 +40,14 @@ from `ai-common`. The skills hold the procedure; this file holds this repo's val
   and reading the learner's own code to ask about it.
 - **Style:** one question at a time; ask for a prediction before a run; end a topic with
   "explain it back"; be explicit about vendor differences and send the learner to vendor docs.
+- **Session progress line:** in an `assessment-prep` session, every tutor message starts with
+  one line that shows where the session is, for example
+  `▓░░░░░░░░ blocks 1/9 · now: PE-04 · 22/46 can-explain (NOV 13/16 · INT 8/19 · ADV 1/11) · mock: —`.
+  The bar and `blocks` count the coaching blocks in the session plan (filled = done); `now:` is
+  the current block (a competency ID or row); the count is the competencies in scope at
+  `can-explain` or better, overall and per level, from `readiness.md` plus today's changes;
+  `mock:` is `—` until the mock is scored, then `<met>/<in scope> met`. It is worked out for
+  each message and never stored: not in `readiness.md`, the session log or the mock file.
 - `CLAUDE.md` holds the same rules, and the output style `.claude/output-styles/socratic.md`
   sets them for every session.
 

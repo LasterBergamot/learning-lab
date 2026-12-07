@@ -12,7 +12,7 @@ targets:
 dependencies:
   apm:
     - LasterBergamot/ai-common/packages/workflow#v0.2.0
-    - LasterBergamot/ai-common/packages/learning#v0.4.0
+    - LasterBergamot/ai-common/packages/learning#v0.5.0
   mcp: []
 includes: auto
 scripts: {}
