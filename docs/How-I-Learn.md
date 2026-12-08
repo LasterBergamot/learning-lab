@@ -36,6 +36,12 @@ once you have explained it back. You change it yourself, or `session-log` propos
 `roadmap-sync` then colours the graphs in the [root README](../README.md#progress) and the track
 READMEs.
 
+During a lab session, every tutor message starts with a progress line built from these
+checkboxes, for example
+`▓▓░░░ milestones 2/5 · now: Break · pace: medium · depth: standard · goal: break the TLS chain`.
+A milestone counts as done when you tick its box, or when you say you finished it this
+session. The line is never saved, and the tutor never ticks a box for you.
+
 ## Starting a session
 
 Start Claude Code at the repo root and run `/learn`, or say what you want: "continue rag",
@@ -46,6 +52,23 @@ the web, and recommends a handful of labs with reasons. Your answers aren't save
 you pick is, as its brief. Then it moves into the lab folder and hands over to the skill that
 fits: `socratic-tutor` to continue, `plan-lab` for a new lab, `review-quiz` or
 `assessment-prep`.
+
+## Pace and depth
+
+At the start of a lab or assessment-prep session, the tutor asks how you want this session to
+run (`/learn` doesn't ask; it hands over, and passes on what you already said):
+
+- **Pace:** `fast` (one or two questions per step, the hint ladder climbed sooner) ·
+  `medium` (the default) · `slow` (more time on each rung, a prediction and a break-it
+  question for every concept).
+- **Depth:** `thin` (the key point is enough, an extra explain-back only where something is
+  shaky, a shorter mock allowed) · `standard` (the default) · `thorough` (edge cases and how
+  it fails, an explain-back for every concept or competency, the full mock).
+
+Change them whenever you like ("slower", "thin from here"). They are for this session only and
+don't relax the rules: the AI still writes no code, a status moves only on your own answer,
+and a competency is `ready` only after a met mock answer. The session log's **Goal** line
+records them, so you can see later how a session was run.
 
 ## Before you pick something up
 
@@ -93,10 +116,10 @@ effort, so deep tutoring gets a strong model and bookkeeping gets a cheap, fast 
 | Skill or agent | What it does | Model | Effort |
 |---|---|---|---|
 | `learn` | The entry point: shows where you stand, recommends what to pick up (repo, a short interview, the web), checks the branch, moves into the lab folder and hands over to the skills below | opus | medium |
-| `socratic-tutor` | Runs a learning session: probes what you know, asks, climbs the hint ladder, ends with a summary and open questions | opus | high |
+| `socratic-tutor` | Runs a learning session at the pace and depth you pick: probes what you know, asks, climbs the hint ladder, shows a progress line, ends with a summary and open questions | opus | high |
 | `prereq-check` | Before you pick up a track or lab: checks this repo's prerequisites and their Status, then online sources for missing ones; proposes, you decide | opus | high |
 | `plan-lab` | Turns a topic into a lab brief from the template, with prerequisite links, sources, issue drafts and a node in the track graph | opus | high |
-| `assessment-prep` | Prepares you for one level of a skill matrix: diagnostic, targeted coaching, mock evaluation, readiness update | opus | high |
+| `assessment-prep` | Prepares you for one level of a skill matrix at the pace and depth you pick: diagnostic, targeted coaching with a progress line, mock evaluation, readiness update | opus | high |
 | `import-matrix` | Turns a pasted competency matrix into `matrix.md` (verbatim + normalised table) and `readiness.md`; flags duplicate and blank cells | sonnet | medium |
 | `session-log` | Writes the session into notes, adds sources and recall questions, proposes the Status change and a checkpoint commit | sonnet | medium |
 | `review-quiz` | Spaced-repetition quiz from every lab's and subject's `REVIEW.md`; updates the due dates in each row's own file | sonnet | medium |

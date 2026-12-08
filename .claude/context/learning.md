@@ -40,14 +40,29 @@ from `ai-common`. The skills hold the procedure; this file holds this repo's val
   and reading the learner's own code to ask about it.
 - **Style:** one question at a time; ask for a prediction before a run; end a topic with
   "explain it back"; be explicit about vendor differences and send the learner to vendor docs.
-- **Session progress line:** in an `assessment-prep` session, every tutor message starts with
-  one line that shows where the session is, for example
-  `▓░░░░░░░░ blocks 1/9 · now: PE-04 · 22/46 can-explain (NOV 13/16 · INT 8/19 · ADV 1/11) · mock: —`.
+- **Session pace and depth:** at the start of a lab session (`socratic-tutor`) or an
+  assessment-prep session, the tutor asks both in one question: pace `fast` · `medium` ·
+  `slow`, depth `thin` · `standard` · `thorough`. Defaults: `medium` and `standard`, and the
+  skills' definitions of each value apply. Pace sets how many questions and how soon the tutor
+  climbs the hint ladder; depth sets what an answer must cover, how often the learner explains back, and
+  (at `thin`) allows a shorter mock. The learner can change them mid-session. They are chosen
+  per session, never stored as a profile (only in the session log's **Goal** text), and never
+  relax the no-code rule, how a status moves, or `ready` only after a met mock answer.
+- **Session progress line:** in an `assessment-prep` or a `socratic-tutor` session, every tutor
+  message starts with one line that shows where the session is. Assessment prep, for example
+  `▓▓░░░░░░░ blocks 2/9 · now: PE-05 · pace: fast · depth: thin · 25/46 can-explain (NOV 14/16 · INT 10/19 · ADV 1/11) · mock: —`.
   The bar and `blocks` count the coaching blocks in the session plan (filled = done); `now:` is
-  the current block (a competency ID or row); the count is the competencies in scope at
-  `can-explain` or better, overall and per level, from `readiness.md` plus today's changes;
-  `mock:` is `—` until the mock is scored, then `<met>/<in scope> met`. It is worked out for
-  each message and never stored: not in `readiness.md`, the session log or the mock file.
+  the current block (a competency ID or row); `pace:` and `depth:` are the session's current
+  values; the count is the competencies in scope at `can-explain` or better, overall and per
+  level, from `readiness.md` plus today's changes; `mock:` is `—` until the mock is scored, then
+  `<met>/<in scope> met`. A lab session, for example
+  `▓▓░░░ milestones 2/5 · now: Break · pace: medium · depth: standard · goal: break the TLS chain`.
+  One cell per milestone checkbox in the lab README, done when it is ticked or the learner says
+  they finished it this session; `now:` is the current milestone; `goal:` is the session goal,
+  shortened. A topic session without a lab has no milestones: no bar and no count, `now:` is
+  the concept, pace, depth and goal stay. The line is worked out for each message and never
+  stored: not in `readiness.md`, the lab README, the session log or the mock file, and the
+  tutor never ticks a milestone itself.
 - `CLAUDE.md` holds the same rules, and the output style `.claude/output-styles/socratic.md`
   sets them for every session.
 
@@ -125,7 +140,8 @@ A new track gets a folder `labs/<id>/` with a `README.md`, a row here, a node in
 - **Assessments:** `assessments/<subject>/sessions/YYYY-MM-DD-<level>.md`, same fields.
 - **Format:** one bullet per field, in this order and with these exact labels (the lab template's
   `NOTES.md` shows it; `scripts/lab-status.py` reads the last two):
-  `- **Goal:**` · `- **What I can now explain:**` · `- **What I built or changed:**` ·
+  `- **Goal:**` (its text starts with the session's pace and depth: `- **Goal:** (fast, thin) …`) ·
+  `- **What I can now explain:**` · `- **What I built or changed:**` ·
   `- **Misconceptions fixed:**` · `- **Still open:**` · `- **Where I stopped:**` ·
   `- **Next step:**`. Leave out a field only when there is nothing to say; never leave out
   **Where I stopped** and **Next step** while a lab is `learning` or `building`.
