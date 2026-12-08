@@ -24,11 +24,15 @@ Start a subject from `assessments/_template/`.
 2. **Prepare:** run `assessment-prep <subject> <level>`. It starts with a short diagnostic per
    competency, coaches the gaps with questions (the hint ladder: question → pointer → concept →
    doc link), and moves a status up only when you demonstrate it. Levels are cumulative, so the
-   lower levels are checked first. After the diagnostic it proposes a session plan: the gaps
-   to coach today, one block each. Every tutor message then starts with a progress line: the
-   blocks done, the current block, how many competencies are at `can-explain` or better per
-   level, and the mock score. It is worked out from `readiness.md` and the plan, never saved.
-3. **Mock:** the same skill runs a mock evaluation and scores each competency in `mock/`.
+   lower levels are checked first. It first asks for the session's pace (`fast` · `medium` ·
+   `slow`) and depth (`thin` · `standard` · `thorough`); you can change them at any time.
+   After the diagnostic it proposes a session plan: the gaps to coach today, one block each.
+   Every tutor message then starts with a progress line: the blocks done, the current block,
+   the pace and depth, how many competencies are at `can-explain` or better per level, and the
+   mock score. It is worked out from `readiness.md` and the plan, never saved.
+3. **Mock:** the same skill runs a mock evaluation and scores each competency in `mock/`. At
+   `thin` depth you may choose a shorter mock (your level plus spot checks below it); a
+   competency it leaves out can't become `ready` from it.
 4. **Review:** recall questions go into the subject's `REVIEW.md` ([format](../docs/Review-Queue.md); `review-quiz` asks them), and
    `roadmap-sync` updates the readiness heatmap in [docs/Assessments.md](../docs/Assessments.md).
 

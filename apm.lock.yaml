@@ -5,9 +5,9 @@ dependencies:
   materialization_repo_url: LasterBergamot/ai-common
   name: learning
   host: github.com
-  resolved_commit: 8f1dea0be81f9acd48991140b96f8d4ee4a49892
-  resolved_ref: v0.5.0
-  version: 0.5.0
+  resolved_commit: 5085af50ded45c43145121f25c9df25721a7cb48
+  resolved_ref: v0.6.0
+  version: 0.6.0
   virtual_path: packages/learning
   is_virtual: true
   package_type: apm_package
@@ -33,16 +33,16 @@ dependencies:
   - .claude/skills/socratic-tutor/SKILL.md
   deployed_file_hashes:
     .claude/agents/socratic-reviewer.md: sha256:a17831602d54c5f0822ff9002a2b2b041b751719d8508c5e3f4fe276a5315dab
-    .claude/skills/assessment-prep/SKILL.md: sha256:d7e6c5d79ac0ae192ceab757698e4d9d852e95118b4b5fcefb2928ce82687330
+    .claude/skills/assessment-prep/SKILL.md: sha256:10ba5b3f372bf42667812b384974e1d2c596e0a319a218c5157c392be13bf848
     .claude/skills/import-matrix/SKILL.md: sha256:3e3f59a96d708697fd154ebd1edb52c61183a85f785282ed84c4533a23537dfc
-    .claude/skills/learn/SKILL.md: sha256:1a8fc1bfc5d20119801e5d5741695a376755ab423aa03a958f5009b686215634
+    .claude/skills/learn/SKILL.md: sha256:6be99d2edaa93f9aa83952b7389110328a25061ef73ff37867c5761073e521dd
     .claude/skills/plan-lab/SKILL.md: sha256:bf6544451f0253847f6cf954699d93e043fd66bd90b7832814afb81f2d8a41f7
     .claude/skills/prereq-check/SKILL.md: sha256:e9fbc579119a4f6108011af3becdec2ddcf21f9dcdb6bfeb444738f6cc7b9c85
     .claude/skills/review-quiz/SKILL.md: sha256:8808c9ed40f75320ad8a9659f2461f09f19af44fe13d8b3efbd970d5b385963c
     .claude/skills/roadmap-sync/SKILL.md: sha256:d45622aa8e28fa82a5db6561d29e05a63e23dd6dbf47019820392583f9f3b973
-    .claude/skills/session-log/SKILL.md: sha256:d677606e0064f3fa1a8d6ee9d94ddbdeda695e53b67e94355ecba7a43bc480d7
-    .claude/skills/socratic-tutor/SKILL.md: sha256:a81b654caac3af7431b3c9c50b29a41134eb81fbbb352e2d028a49602f1d322f
-  content_hash: sha256:4995377741c26bf1f3e1f523de6be22e3f2420534d206005f42aee8da5b76e2b
+    .claude/skills/session-log/SKILL.md: sha256:e9044c929b6b67375e122de46447439ca84a919b423869ea0eb946a9672f4255
+    .claude/skills/socratic-tutor/SKILL.md: sha256:ac7f1ecc848ba3e0783f12eb903bb39af86cfeb6e31db7c682d815c9da06aae2
+  content_hash: sha256:9d6108a9eef0838819764ddcf8fe670756b69ce70172b765c47828a2a1b68cd2
 - repo_url: lasterbergamot/ai-common
   materialization_repo_url: LasterBergamot/ai-common
   name: workflow
@@ -112,7 +112,7 @@ deployments:
   owners:
   - lasterbergamot/ai-common/packages/learning
   active_owner: lasterbergamot/ai-common/packages/learning
-  content_hash: sha256:d7e6c5d79ac0ae192ceab757698e4d9d852e95118b4b5fcefb2928ce82687330
+  content_hash: sha256:10ba5b3f372bf42667812b384974e1d2c596e0a319a218c5157c392be13bf848
 - kind: project-relative
   target: claude
   value: .claude/skills/create-pr
@@ -166,7 +166,7 @@ deployments:
   owners:
   - lasterbergamot/ai-common/packages/learning
   active_owner: lasterbergamot/ai-common/packages/learning
-  content_hash: sha256:1a8fc1bfc5d20119801e5d5741695a376755ab423aa03a958f5009b686215634
+  content_hash: sha256:6be99d2edaa93f9aa83952b7389110328a25061ef73ff37867c5761073e521dd
 - kind: project-relative
   target: claude
   value: .claude/skills/new-issue
@@ -292,7 +292,7 @@ deployments:
   owners:
   - lasterbergamot/ai-common/packages/learning
   active_owner: lasterbergamot/ai-common/packages/learning
-  content_hash: sha256:d677606e0064f3fa1a8d6ee9d94ddbdeda695e53b67e94355ecba7a43bc480d7
+  content_hash: sha256:e9044c929b6b67375e122de46447439ca84a919b423869ea0eb946a9672f4255
 - kind: project-relative
   target: claude
   value: .claude/skills/setup-project
@@ -328,7 +328,7 @@ deployments:
   owners:
   - lasterbergamot/ai-common/packages/learning
   active_owner: lasterbergamot/ai-common/packages/learning
-  content_hash: sha256:a81b654caac3af7431b3c9c50b29a41134eb81fbbb352e2d028a49602f1d322f
+  content_hash: sha256:ac7f1ecc848ba3e0783f12eb903bb39af86cfeb6e31db7c682d815c9da06aae2
 - kind: project-relative
   target: claude
   value: .claude/skills/triage-dependabot
