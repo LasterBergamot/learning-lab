@@ -1,1 +1,4 @@
 .idea
+
+src/rag_demo/faiss_index.index
+src/rag_demo/faiss_metadata.pkl

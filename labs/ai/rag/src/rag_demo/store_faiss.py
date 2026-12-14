@@ -2,6 +2,7 @@ import pickle
 
 import faiss
 
+
 # Note for the Break milestone
 # Name one way the index file and the metadata file could end up out of step, so that ID 3 returns the wrong text, with no error at all.
 # Two functions write two separate files from two separate inputs, and nothing checks that they still match.
@@ -19,7 +20,7 @@ def build_faiss_index(embeddings, save_path="faiss_index"):
 
     return index
 
-# TODO - next step: # Step 4: Retrieving Relevant Information
+
 def save_metadata(text_chunks, path="faiss_metadata.pkl"):
     with open(path, "wb") as f:
         pickle.dump(text_chunks, f)
