@@ -127,8 +127,9 @@ effort, so deep tutoring gets a strong model and bookkeeping gets a cheap, fast 
 | agent `socratic-reviewer` | Read-only review of your lab code that asks questions about problems instead of giving fixes | sonnet | high |
 
 The generic workflow skills from ai-common are also installed: `new-issue`,
-`update-documentation`, `repo-audit`, `create-pr`, `setup-project`, and the
-`convention-reviewer` agent.
+`update-documentation`, `repo-audit`, `create-pr`, `triage-dependabot`, `close-out`,
+`setup-project`, and the agents `convention-reviewer`, `issue-planner` (repo tooling only) and
+`ui-reviewer` (not used here).
 
 ## Where things go
 

@@ -49,3 +49,10 @@ track's epic.
   - **Status:** Todo, Learning, Building, Review, Done (new issues: Todo)
   - **Track:** single select, the track ids above
   - **Level:** single select: 1-understand, 2-apply, 3-build, 4-teach
+
+## Execution brief
+
+Read by the `issue-planner` agent.
+
+- Never for a lab, concept or assessment issue: the learner does that work, and a brief would hand
+  over the answer. For repo tooling (`type:chore`) use the agent's default format.
