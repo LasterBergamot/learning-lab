@@ -15,10 +15,16 @@ file holds the values. This is a solo learning repo, so the checklist is light.
 
 ## Dependabot
 
-- Not enabled. Labs pin their own toolchains (`mise.toml`, lock files) and are not maintained
-  products. If it gets enabled later, list the alerts with
-  `gh api repos/LasterBergamot/learning-lab/dependabot/alerts`.
+- `.github/dependabot.yml` covers the skills from `ai-common` (`apm`) and the GitHub Actions,
+  weekly. The labs are left out: they pin their own toolchains (`mise.toml`, lock files) and are
+  not maintained products. Alerts: `gh api repos/LasterBergamot/learning-lab/dependabot/alerts`.
 - **Core dependencies:** none.
+- **APM packages:** Dependabot updates only `apm.yml` and `apm.lock.yaml`. Run
+  `apm install --force` on its branch, review `git diff .claude/` and commit the result; the `Scripts and docs` check fails
+  until then.
+- **Template first:** in a repo made from the template, run `bash scripts/template-sync.sh` before
+  you work on a Dependabot PR. The sync usually brings the same update, and Dependabot then closes
+  its PR by itself (`docs/Template.md`).
 
 ## Gates, in order
 
@@ -33,3 +39,12 @@ file holds the values. This is a solo learning repo, so the checklist is light.
 
 - Run `update-documentation` (doc map: `.claude/context/docs.md`).
 - No docs-touched CI check. A change to a lab's status should also run `roadmap-sync`.
+
+## After a merge
+
+Read by the `close-out` skill.
+
+- **Plan:** none. Progress is each lab's `**Status:**` line and the graphs that `roadmap-sync`
+  writes; only the learner changes a Status.
+- **Log row:** none.
+- **Then:** nothing is released or deployed.

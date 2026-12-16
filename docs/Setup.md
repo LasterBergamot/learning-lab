@@ -133,11 +133,11 @@ The guards ask before risky actions: commits, pushes, deletes, secret reads, net
 writes outside the workspace. They are installed once per machine (user scope):
 
 ```bash
-GITHUB_APM_PAT=$(gh auth token) apm install -g LasterBergamot/ai-common/packages/guards#<tag> --target claude
+GITHUB_APM_PAT=$(gh auth token) apm install -g LasterBergamot/ai-common/packages/guards#guards-v<version> --target claude
 cp ~/.claude/hooks/guards/scripts/local.sh.example ~/.claude/hooks/local.sh
 ```
 
-Use the newest ai-common tag. Fill `local.sh` with this machine's protected folders and
+Use ai-common's newest `guards-v…` tag. Fill `local.sh` with this machine's protected folders and
 services; ai-common's `docs/USING.md` has the details.
 
 If you skip this step, `.claude/settings.json` still asks before state-changing git commands
@@ -149,7 +149,8 @@ and denies code edits under `labs/`.
 ## 11. The AI tooling in this repo
 
 Nothing to install: the skills and agents are committed, deployed by APM to `.claude/skills/`
-and `.claude/agents/`. Run `apm install` only after changing the ai-common tag in `apm.yml`.
+and `.claude/agents/`. Run `apm install --force` only after changing the ai-common tag in
+`apm.yml`, or on a Dependabot PR that changed it ([Template](Template.md#new-versions-of-the-skills)).
 Claude Code reads `CLAUDE.md`.
 
 **Expected:** in Claude Code, `/` lists `learn`, `socratic-tutor`, `plan-lab`, `prereq-check`,
