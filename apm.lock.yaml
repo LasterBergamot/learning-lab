@@ -5,8 +5,8 @@ dependencies:
   materialization_repo_url: LasterBergamot/ai-common
   name: learning
   host: github.com
-  resolved_commit: 5085af50ded45c43145121f25c9df25721a7cb48
-  resolved_ref: v0.6.0
+  resolved_commit: b6583ded6fb0ca4776525b5e4416ee4a216807dc
+  resolved_ref: learning-v0.6.0
   version: 0.6.0
   virtual_path: packages/learning
   is_virtual: true
@@ -42,19 +42,23 @@ dependencies:
     .claude/skills/roadmap-sync/SKILL.md: sha256:d45622aa8e28fa82a5db6561d29e05a63e23dd6dbf47019820392583f9f3b973
     .claude/skills/session-log/SKILL.md: sha256:e9044c929b6b67375e122de46447439ca84a919b423869ea0eb946a9672f4255
     .claude/skills/socratic-tutor/SKILL.md: sha256:ac7f1ecc848ba3e0783f12eb903bb39af86cfeb6e31db7c682d815c9da06aae2
-  content_hash: sha256:9d6108a9eef0838819764ddcf8fe670756b69ce70172b765c47828a2a1b68cd2
+  content_hash: sha256:3d10d42028f27f9d61e57f59e7be523e6854f3e9a31e912eb27c68a56ab5fa3a
 - repo_url: lasterbergamot/ai-common
   materialization_repo_url: LasterBergamot/ai-common
   name: workflow
   host: github.com
-  resolved_commit: 3f663c0829a38244ebf03b91a77d5fb05a54e113
-  resolved_ref: v0.2.0
-  version: 0.1.0
+  resolved_commit: 09e3a474031eb00e0b57b3697ed5c87fbd8d870d
+  resolved_ref: workflow-v0.7.1
+  version: 0.7.1
   virtual_path: packages/workflow
   is_virtual: true
   package_type: apm_package
   deployed_files:
   - .claude/agents/convention-reviewer.md
+  - .claude/agents/issue-planner.md
+  - .claude/agents/ui-reviewer.md
+  - .claude/skills/close-out
+  - .claude/skills/close-out/SKILL.md
   - .claude/skills/create-pr
   - .claude/skills/create-pr/SKILL.md
   - .claude/skills/new-issue
@@ -68,14 +72,17 @@ dependencies:
   - .claude/skills/update-documentation
   - .claude/skills/update-documentation/SKILL.md
   deployed_file_hashes:
-    .claude/agents/convention-reviewer.md: sha256:ccd57ef72fbf627f17c5c8d0e170dc937afb6f361cb1c0a1c28f770e9eb25099
-    .claude/skills/create-pr/SKILL.md: sha256:fb7670a1235acbe7a0e7bd301edd00512ef0f6efe323e0294decb5d44641177e
+    .claude/agents/convention-reviewer.md: sha256:5a8c8c1388a7f1926cccd8ec52dded88b785c32624ffea8bcf45ab667542c5e1
+    .claude/agents/issue-planner.md: sha256:fffbf96090c4472fd23312c5d69c4eece0643abfa63186a91b571642ff19df88
+    .claude/agents/ui-reviewer.md: sha256:68665a6dc7840f3ac1fa4b3ef20623393eb3640f35ecf94105540f0a17c8eda4
+    .claude/skills/close-out/SKILL.md: sha256:461d35584ed31f66083a7771088351f7771ead1f3ed9a2793d9dd1d183442de9
+    .claude/skills/create-pr/SKILL.md: sha256:8d3259134bd5f745d012b16676166be617b84c0e0e0c6874e1d4c294b0472e7f
     .claude/skills/new-issue/SKILL.md: sha256:94aefff6858464219430b077b065a94ca1a53a999911cfc0cd570728b4692900
-    .claude/skills/repo-audit/SKILL.md: sha256:e9bea22b26a98beef8ae436d3e2657a8a0d028e523b752fee8afc9f26187e137
+    .claude/skills/repo-audit/SKILL.md: sha256:2ccf478bffcec376f5ee7510087ae2b65086486e592c7da6019ea556b0c48c28
     .claude/skills/setup-project/SKILL.md: sha256:8e2c270a769dcd94feeff994edf2039723bd6a721c0aaebebb45d32fd5f1cd38
-    .claude/skills/triage-dependabot/SKILL.md: sha256:74e831672f8e711804a546c857ad6812b553fbefa412ab76cdd9fd24184c9aa9
+    .claude/skills/triage-dependabot/SKILL.md: sha256:64b8526d930407f1248b45633fc5c95fc12607ac2c0a325f3a1b86b1ea13b8fc
     .claude/skills/update-documentation/SKILL.md: sha256:0d51cd7e21e4f301be761aae063ebec90c46332b416da56a50f3b668d02a583c
-  content_hash: sha256:6d9a842d4500c483af3b61da69b2c31ca16a23b8d7ce4854af202f0b1d7e0f56
+  content_hash: sha256:4201c01d58b0992b651f080a46c43674e224679ba957e39f316f131ca234cb03
 deployments:
 - kind: project-relative
   target: claude
@@ -85,7 +92,16 @@ deployments:
   owners:
   - lasterbergamot/ai-common/packages/workflow
   active_owner: lasterbergamot/ai-common/packages/workflow
-  content_hash: sha256:ccd57ef72fbf627f17c5c8d0e170dc937afb6f361cb1c0a1c28f770e9eb25099
+  content_hash: sha256:5a8c8c1388a7f1926cccd8ec52dded88b785c32624ffea8bcf45ab667542c5e1
+- kind: project-relative
+  target: claude
+  value: .claude/agents/issue-planner.md
+  runtime: null
+  scope: project
+  owners:
+  - lasterbergamot/ai-common/packages/workflow
+  active_owner: lasterbergamot/ai-common/packages/workflow
+  content_hash: sha256:fffbf96090c4472fd23312c5d69c4eece0643abfa63186a91b571642ff19df88
 - kind: project-relative
   target: claude
   value: .claude/agents/socratic-reviewer.md
@@ -95,6 +111,15 @@ deployments:
   - lasterbergamot/ai-common/packages/learning
   active_owner: lasterbergamot/ai-common/packages/learning
   content_hash: sha256:a17831602d54c5f0822ff9002a2b2b041b751719d8508c5e3f4fe276a5315dab
+- kind: project-relative
+  target: claude
+  value: .claude/agents/ui-reviewer.md
+  runtime: null
+  scope: project
+  owners:
+  - lasterbergamot/ai-common/packages/workflow
+  active_owner: lasterbergamot/ai-common/packages/workflow
+  content_hash: sha256:68665a6dc7840f3ac1fa4b3ef20623393eb3640f35ecf94105540f0a17c8eda4
 - kind: project-relative
   target: claude
   value: .claude/skills/assessment-prep
@@ -115,6 +140,24 @@ deployments:
   content_hash: sha256:10ba5b3f372bf42667812b384974e1d2c596e0a319a218c5157c392be13bf848
 - kind: project-relative
   target: claude
+  value: .claude/skills/close-out
+  runtime: null
+  scope: project
+  owners:
+  - lasterbergamot/ai-common/packages/workflow
+  active_owner: lasterbergamot/ai-common/packages/workflow
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/close-out/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - lasterbergamot/ai-common/packages/workflow
+  active_owner: lasterbergamot/ai-common/packages/workflow
+  content_hash: sha256:461d35584ed31f66083a7771088351f7771ead1f3ed9a2793d9dd1d183442de9
+- kind: project-relative
+  target: claude
   value: .claude/skills/create-pr
   runtime: null
   scope: project
@@ -130,7 +173,7 @@ deployments:
   owners:
   - lasterbergamot/ai-common/packages/workflow
   active_owner: lasterbergamot/ai-common/packages/workflow
-  content_hash: sha256:fb7670a1235acbe7a0e7bd301edd00512ef0f6efe323e0294decb5d44641177e
+  content_hash: sha256:8d3259134bd5f745d012b16676166be617b84c0e0e0c6874e1d4c294b0472e7f
 - kind: project-relative
   target: claude
   value: .claude/skills/import-matrix
@@ -238,7 +281,7 @@ deployments:
   owners:
   - lasterbergamot/ai-common/packages/workflow
   active_owner: lasterbergamot/ai-common/packages/workflow
-  content_hash: sha256:e9bea22b26a98beef8ae436d3e2657a8a0d028e523b752fee8afc9f26187e137
+  content_hash: sha256:2ccf478bffcec376f5ee7510087ae2b65086486e592c7da6019ea556b0c48c28
 - kind: project-relative
   target: claude
   value: .claude/skills/review-quiz
@@ -346,7 +389,7 @@ deployments:
   owners:
   - lasterbergamot/ai-common/packages/workflow
   active_owner: lasterbergamot/ai-common/packages/workflow
-  content_hash: sha256:74e831672f8e711804a546c857ad6812b553fbefa412ab76cdd9fd24184c9aa9
+  content_hash: sha256:64b8526d930407f1248b45633fc5c95fc12607ac2c0a325f3a1b86b1ea13b8fc
 - kind: project-relative
   target: claude
   value: .claude/skills/update-documentation

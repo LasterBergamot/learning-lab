@@ -54,6 +54,25 @@ Other modes:
 - Without `gh`, or with an origin that isn't on GitHub, it pushes the branch and tells you how
   to merge it yourself.
 
+### New versions of the skills
+
+Dependabot opens a PR when ai-common has a new version of the skills, or an action used in CI has one.
+It does that in the template and in every repo made from it. **In your own repo, sync from the
+template first:** the sync usually brings the same update, and Dependabot then closes its PR by
+itself.
+
+If you do finish a skills PR by hand, Dependabot has only changed `apm.yml` and `apm.lock.yaml`.
+Install the files on its branch, or CI fails:
+
+```bash
+gh pr checkout <number>
+apm install --force
+apm audit --ci --no-policy   # must pass
+git diff .claude/            # what the assistant will follow from now on
+git add apm.yml apm.lock.yaml .claude
+git commit -m "Install the new skills" && git push
+```
+
 To hear about changes without checking, watch the template repo on GitHub (Watch → Custom).
 
 Two rules keep it working:

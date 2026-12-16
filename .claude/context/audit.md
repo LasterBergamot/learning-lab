@@ -9,6 +9,12 @@ holds what the audit covers here.
 - **Not covered here:** the learner's code quality (that's the `socratic-reviewer` agent, on
   request) and the learning content's correctness (that's a tutor session).
 
+## Specialist skills
+
+- **Also call:** `prereq-check`, for the prerequisite arrows of the tracks in use.
+- **Leave out:** technical debt, test strategy, error handling and accessibility. They would judge
+  the learner's lab code, and their advice would give answers away.
+
 ## Code explorer
 
 Read: `labs/**` (structure only), `assessments/**`, `.claude/`, `.gitignore`.
