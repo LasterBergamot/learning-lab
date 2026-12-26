@@ -55,14 +55,16 @@ fits: `socratic-tutor` to continue, `plan-lab` for a new lab, `review-quiz` or
 
 ## Pace and depth
 
-At the start of a lab or assessment-prep session, the tutor asks how you want this session to
-run (`/learn` doesn't ask; it hands over, and passes on what you already said):
+Sessions run `fast` and `thin` by default. At the start of a lab or assessment-prep session, the
+tutor asks whether that's good and names the other options (`/learn` doesn't ask; it hands over,
+and passes on what you already said):
 
-- **Pace:** `fast` (one or two questions per step, the hint ladder climbed sooner) ·
-  `medium` (the default) · `slow` (more time on each rung, a prediction and a break-it
-  question for every concept).
-- **Depth:** `thin` (the key point is enough, an extra explain-back only where something is
-  shaky, a shorter mock allowed) · `standard` (the default) · `thorough` (edge cases and how
+- **Pace:** `fast` (the default: one or two questions per step, the hint ladder climbed
+  sooner) · `medium` (the method as described on this page) · `slow` (more time on each rung, a
+  prediction and a break-it question for every concept).
+- **Depth:** `thin` (the default: the key point is enough, an extra explain-back only where
+  something is shaky, a shorter mock allowed) · `standard` (the key point and the why, an
+  explain-back at the end of each topic, the full mock) · `thorough` (edge cases and how
   it fails, an explain-back for every concept or competency, the full mock).
 
 Change them whenever you like ("slower", "thin from here"). They are for this session only and

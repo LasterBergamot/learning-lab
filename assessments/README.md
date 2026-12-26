@@ -24,8 +24,9 @@ Start a subject from `assessments/_template/`.
 2. **Prepare:** run `assessment-prep <subject> <level>`. It starts with a short diagnostic per
    competency, coaches the gaps with questions (the hint ladder: question → pointer → concept →
    doc link), and moves a status up only when you demonstrate it. Levels are cumulative, so the
-   lower levels are checked first. It first asks for the session's pace (`fast` · `medium` ·
-   `slow`) and depth (`thin` · `standard` · `thorough`); you can change them at any time.
+   lower levels are checked first. It first asks whether the default pace (`fast`) and depth
+   (`thin`) are good for this session, and names the other options (`medium` · `slow`,
+   `standard` · `thorough`); you can change them at any time.
    After the diagnostic it proposes a session plan: the gaps to coach today, one block each.
    Every tutor message then starts with a progress line: the blocks done, the current block,
    the pace and depth, how many competencies are at `can-explain` or better per level, and the
