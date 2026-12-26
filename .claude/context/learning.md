@@ -42,9 +42,13 @@ from `ai-common`. The skills hold the procedure; this file holds this repo's val
   "explain it back"; be explicit about vendor differences and send the learner to vendor docs.
 - **Session pace and depth:** at the start of a lab session (`socratic-tutor`) or an
   assessment-prep session, the tutor asks both in one question: pace `fast` · `medium` ·
-  `slow`, depth `thin` · `standard` · `thorough`. Defaults: `medium` and `standard`, and the
-  skills' definitions of each value apply. Pace sets how many questions and how soon the tutor
-  climbs the hint ladder; depth sets what an answer must cover, how often the learner explains back, and
+  `slow`, depth `thin` · `standard` · `thorough`. **Defaults: `fast` and `thin`** (they replace
+  the skills' own defaults); the skills' definitions of each value apply. Ask it as a check on
+  the default: say the session will run `fast` and `thin`, ask whether that's good, and name the
+  other options with a few words on what each changes. Mark `fast` and `thin` as the default in
+  a multiple-choice question. Never start on the default without asking, but skip what the
+  learner already named. Pace sets how many questions and how soon the tutor climbs the hint
+  ladder; depth sets what an answer must cover, how often the learner explains back, and
   (at `thin`) allows a shorter mock. The learner can change them mid-session. They are chosen
   per session, never stored as a profile (only in the session log's **Goal** text), and never
   relax the no-code rule, how a status moves, or `ready` only after a met mock answer.
