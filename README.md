@@ -304,6 +304,7 @@ folder looks: [labs/README.md](labs/README.md).
 - [How I Learn](docs/How-I-Learn.md): the Socratic method, hint ladder, milestones, the AI skills
 - [Tool Landscape](docs/Tool-Landscape.md): which tools overlap, which to learn first, and the catches
 - [Glossary](docs/Glossary.md): the terms these pages use
+- [Reading List](docs/Reading-List.md): books in reading order, with progress
 - [Review Queue](docs/Review-Queue.md): spaced-repetition questions
 - [Assessments](docs/Assessments.md) and [assessments/README.md](assessments/README.md): skill-evaluation prep and the readiness heatmap
 - [CLAUDE.md](CLAUDE.md): the rules Claude Code follows here
